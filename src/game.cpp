@@ -71,21 +71,22 @@ void Game::start(ServiceManager* manager)
 	g_scheduler.addEvent(createSchedulerTask(EVENT_DECAYINTERVAL, [this]() { checkDecay(); }));
 }
 
-GameState_t Game::getGameState() const { return gameState; }
+GameState_t Game::getGameState() const { return gameState.load(std::memory_order_relaxed); }
 
 void Game::setWorldType(WorldType_t type) { worldType = type; }
 
 void Game::setGameState(GameState_t newState)
 {
-	if (gameState == GAME_STATE_SHUTDOWN) {
+	GameState_t currentState = gameState.load(std::memory_order_relaxed);
+	if (currentState == GAME_STATE_SHUTDOWN) {
 		return; // this cannot be stopped
 	}
 
-	if (gameState == newState) {
+	if (currentState == newState) {
 		return;
 	}
 
-	gameState = newState;
+	gameState.store(newState, std::memory_order_relaxed);
 	switch (newState) {
 		case GAME_STATE_INIT: {
 			groups.load();

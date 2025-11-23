@@ -11,6 +11,8 @@
 #include "position.h"
 #include "wildcardtree.h"
 
+#include <atomic>
+
 class Monster;
 class Npc;
 class ServiceManager;
@@ -531,7 +533,7 @@ private:
 
 	ModalWindow offlineTrainingWindow{std::numeric_limits<uint32_t>::max(), "Choose a Skill", "Please choose a skill:"};
 
-	GameState_t gameState = GAME_STATE_NORMAL;
+	std::atomic<GameState_t> gameState{GAME_STATE_NORMAL};
 	WorldType_t worldType = WORLD_TYPE_PVP;
 
 	ServiceManager* serviceManager = nullptr;
